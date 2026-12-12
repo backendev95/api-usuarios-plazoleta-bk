@@ -1,98 +1,83 @@
 package co.com.bancolombia.jpa.helper;
 
-import co.com.bancolombia.jpa.repository.UserJpaRepository;
 import co.com.bancolombia.jpa.adapter.UserJpaRepositoryAdapter;
+import co.com.bancolombia.jpa.entity.UserEntity;
+import co.com.bancolombia.jpa.repository.UserJpaRepository;
+import co.com.bancolombia.model.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.data.domain.Example;
 
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/** Prueba la clase base del scaffold usando el adaptador real de usuarios. */
 class AdapterOperationsTest {
 
-    @Mock
     private UserJpaRepository repository;
-
-    @Mock
-    private ObjectMapper objectMapper;
-
     private UserJpaRepositoryAdapter adapter;
+
+    private final User user = User.builder().id(BigInteger.ONE).email("ana@mail.com").build();
+    private final UserEntity entity = new UserEntity();
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
-
-        when(objectMapper.map("value", Object.class)).thenReturn("value");
-
-        adapter = new UserJpaRepositoryAdapter(repository, objectMapper);
+        repository = mock(UserJpaRepository.class);
+        ObjectMapper mapper = mock(ObjectMapper.class);
+        when(mapper.map(any(), eq(UserEntity.class))).thenReturn(entity);   // User → UserEntity
+        when(mapper.map(any(), eq(User.class))).thenReturn(user);           // UserEntity → User
+        adapter = new UserJpaRepositoryAdapter(repository, mapper);
     }
 
     @Test
-    void testSave() {
+    void saveConvertsAndSaves() {
+        when(repository.save(entity)).thenReturn(entity);
 
-        Object objectValue = "value";
-
-        when(repository.save(objectValue)).thenReturn(objectValue);
-
-        Object result = adapter.save(objectValue);
-
-        assertEquals(result, objectValue);
+        assertEquals(user, adapter.save(user));
     }
 
     @Test
-    void testSaveAllEntities() {
+    void saveAllEntitiesConvertsAndSavesAll() {
+        doReturn(List.of(entity, entity)).when(repository).saveAll(any());
 
-        List<Object> objectValues = List.of("value", "value");
-
-        when(repository.saveAll(objectValues)).thenReturn(objectValues);
-
-        Object result = adapter.saveAllEntities(objectValues);
-
-        assertEquals(result, objectValues);
+        assertEquals(List.of(user, user), adapter.saveAllEntities(List.of(user, user)));
     }
 
     @Test
-    void testFindById() {
+    void findByIdReturnsEntityWhenFound() {
+        when(repository.findById(BigInteger.ONE)).thenReturn(Optional.of(entity));
 
-        Object objectValue = "value";
-
-        when(repository.findById("id")).thenReturn(Optional.of(objectValue));
-
-        Object result = adapter.findById("id");
-
-        assertEquals(result, objectValue);
+        assertEquals(user, adapter.findById(BigInteger.ONE));
     }
 
     @Test
-    void testFindAll() {
+    void findByIdReturnsNullWhenNotFound() {
+        when(repository.findById(BigInteger.TWO)).thenReturn(Optional.empty());
 
-        List<Object> objectValues = List.of("value", "value");
-
-        when(repository.findAll()).thenReturn(objectValues);
-
-        Object result = adapter.findAll();
-
-        assertEquals(result, objectValues);
+        assertNull(adapter.findById(BigInteger.TWO));
     }
 
     @Test
-    void testFindByExample() {
+    void findByExampleConvertsResults() {
+        doReturn(List.of(entity)).when(repository).findAll(any(Example.class));
 
-        Object objectValue = "value";
-        List<Object> objectValues = List.of(objectValue, objectValue);
+        assertEquals(List.of(user), adapter.findByExample(user));
+    }
 
-        when(repository.findAll(any(Example.class))).thenReturn(objectValues);
+    @Test
+    void findAllConvertsResults() {
+        when(repository.findAll()).thenReturn(List.of(entity, entity));
 
-        Object result = adapter.findByExample(objectValue);
-
-        assertEquals(result, objectValues);
+        assertEquals(List.of(user, user), adapter.findAll());
     }
 }

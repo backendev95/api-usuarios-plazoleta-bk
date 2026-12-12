@@ -44,18 +44,16 @@ public class UserJpaRepositoryAdapter extends AdapterOperations<User, UserEntity
 
     @Override
     public Mono<User> updateUser(BigInteger id, User user) {
-        return Mono.fromCallable(() -> updateUser(id, user)
-                        .map(existing -> {
-                            existing.setName(user.getName());
-                            existing.setLastName(user.getLastName());
-                            existing.setDocumentNumber(user.getDocumentNumber());
-                            existing.setPhoneNumber(user.getPhoneNumber());
-                            existing.setEmail(user.getEmail());
-                            existing.setBirthDate(user.getBirthDate());
-                            return save(existing);
-                        }))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(Mono::from);
+        return finbdById(id)
+                .map(existing -> existing.toBuilder()
+                        .name(user.getName())
+                        .lastName(user.getLastName())
+                        .documentNumber(user.getDocumentNumber())
+                        .phoneNumber(user.getPhoneNumber())
+                        .email(user.getEmail())
+                        .birthDate(user.getBirthDate())
+                        .build())
+                .flatMap(this::saveUser);
     }
 
     @Override

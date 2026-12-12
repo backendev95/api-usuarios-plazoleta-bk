@@ -1,3 +1,20 @@
 dependencies {
     implementation project(':model')
 }
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 1.0          // 100 % de líneas
+            }
+            limit {
+                counter = 'BRANCH'
+                minimum = 1.0          // 100 % de ramas (if, ||, &&, ternarios)
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoTestCoverageVerification

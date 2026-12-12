@@ -3,12 +3,9 @@ package co.com.bancolombia.api.user;
 import co.com.bancolombia.api.dto.request.CreateUserRequest;
 import co.com.bancolombia.api.mapper.UserDtoMapper;
 import co.com.bancolombia.api.validations.RequestValidator;
-import co.com.bancolombia.model.auth.AuthenticatedUser;
-import co.com.bancolombia.model.auth.Requester;
 import co.com.bancolombia.model.role.RoleName;
 import co.com.bancolombia.usecase.user.UserUseCase;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -44,13 +41,6 @@ public class UserHandler {
                 .flatMap(user -> ServerResponse
                         .created(URI.create("/api/v1/users/" + user.getId()))
                         .bodyValue(userDtoMapper.toResponse(user)));
-    }
-
-    private Mono<Requester> currentRequester(ServerRequest request) {
-        return request.principal()
-                .cast(Authentication.class)
-                .map(auth -> (AuthenticatedUser) auth.getPrincipal())
-                .map(user -> new Requester(user.id(), user.role()));
     }
 
 }

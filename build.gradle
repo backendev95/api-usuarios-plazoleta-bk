@@ -31,3 +31,9 @@ subprojects {
     ext['jackson-bom.version'] = "3.3.0"
 }
 
+sonar {
+    properties {
+        property 'sonar.coverage.exclusions',
+                '**/infrastructure/**, **/applications/**'
+    }
+}

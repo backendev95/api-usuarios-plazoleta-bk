@@ -1,7 +1,5 @@
 package co.com.bancolombia.usecase.validations;
 
-import co.com.bancolombia.model.auth.Requester;
-import co.com.bancolombia.model.auth.gateways.PasswordEncoderRepository;
 import co.com.bancolombia.model.enums.ExceptionCodeEnum;
 import co.com.bancolombia.model.exceptions.BusinessException;
 import co.com.bancolombia.model.role.Role;
@@ -12,7 +10,6 @@ import co.com.bancolombia.model.user.gateways.UserRepository;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
-import java.math.BigInteger;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
@@ -64,15 +61,6 @@ public class UserValidator {
                         ExceptionCodeEnum.USR004)
 
                 .validate());
-    }
-
-    private Mono<Void> validateLegalAge(LocalDate birtDate, String roleName) {
-        return Mono.fromRunnable(() -> {
-            boolean requiresAdult = RoleName.OWNER.equals(roleName) || RoleName.EMPLOYEE.equals(roleName);
-            if (requiresAdult && !isOfLegalAge(birtDate)) {
-                throw new BusinessException(ExceptionCodeEnum.USR004);
-            }
-        });
     }
 
     private boolean isInThePast(LocalDate date) {
